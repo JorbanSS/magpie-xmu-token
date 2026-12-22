@@ -1,0 +1,11 @@
+node_modules/
+plugin-work/
+.env*
+*.log
+*.pem
+*.key
+*.p12
+*auth*.json
+*session*.json
+*cookie*.json
+.DS_Store
