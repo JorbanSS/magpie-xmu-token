@@ -5,7 +5,13 @@
   <p><a href="#安装">安装</a> · <a href="#登录校园账号">校园登录</a> · <a href="#绑定-api-key">绑定 API Key</a> · <a href="#常见问题">常见问题</a></p>
 </div>
 
-![Magpie 菜单栏中的 XMU Token 额度卡片，显示本周个人额度、钱包余额和累计消费](./docs/quota.png)
+<p align="center">
+  <img src="./docs/menu-bar.png" width="280" alt="macOS 菜单栏中，厦大校徽旁显示剩余金额">
+</p>
+
+<p align="center">
+  <img src="./docs/quota.png" width="720" alt="展开 Magpie 额度卡片，查看本周个人额度、钱包余额和累计消费">
+</p>
 
 **只看额度，用校园账号登录就够了。** 绑定 API Key 后，还能在 [Magpie](https://github.com/yetone/magpie) 里选择和调用[南强智枢词元服务平台](https://token.xmu.edu.cn/console)的模型。多个校园账号可以分别设置周额度、绑定密钥，账号旁的末四位用来区分密钥。
 
