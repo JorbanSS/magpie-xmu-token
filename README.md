@@ -1,77 +1,127 @@
-# ![厦门大学校徽](./xmu.png) XMU Token
+<div align="center">
+  <img src="./xmu.png" width="72" alt="厦门大学校徽">
+  <h1>XMU Token for Magpie</h1>
+  <p>在 Magpie 菜单栏看厦大 AI 额度，随时知道这周还剩多少钱。</p>
+  <p><a href="#安装">安装</a> · <a href="#登录校园账号">校园登录</a> · <a href="#绑定-api-key">绑定 API Key</a> · <a href="#常见问题">常见问题</a></p>
+</div>
 
-供应商名称为 **XMU Token**，图标取自[厦门大学官网校标](https://www.xmu.edu.cn/images/logo2.png)的校徽部分。Magpie 将模型标记为免费，供免费优先路由使用。平台仍按实际用量扣减额度，累计消费照常统计。
+![Magpie 菜单栏中的 XMU Token 额度卡片，显示本周个人额度、钱包余额和累计消费](./docs/quota.png)
 
-通过厦门大学统一身份认证登录[南强智枢词元服务平台](https://token.xmu.edu.cn/console)，在 [Magpie](https://github.com/yetone/magpie) 菜单栏的额度窗口查看余额与累计消费。查询额度只需要校园登录。绑定 API Key 后还可以发现和调用模型。
+**只看额度，用校园账号登录就够了。** 绑定 API Key 后，还能在 [Magpie](https://github.com/yetone/magpie) 里选择和调用[南强智枢词元服务平台](https://token.xmu.edu.cn/console)的模型。多个校园账号可以分别设置周额度、绑定密钥，账号旁的末四位用来区分密钥。
 
 ## 安装
 
-需要支持 `auth.usage`、卡片操作和插件选项的 Magpie。在项目根目录执行命令。Magpie 会直接加载这个目录，请保留源文件。
+先安装 [Magpie](https://github.com/yetone/magpie) 和 Git，再按系统选择一组命令。Magpie 直接从本地目录加载插件，请把它放在准备长期保留的位置。
 
 ### macOS
 
-需要 macOS 14 或更新版本和 Swift 6 命令行工具。可通过 `xcode-select --install` 安装开发工具。macOS 登录使用系统 WebKit，无需安装 npm 依赖。
+需要 macOS 14+ 和 Swift 6。运行 `swift --version` 可检查版本。若尚未安装开发工具，先运行 `xcode-select --install`。macOS 使用系统 WebKit 登录，无需安装 Node.js。
 
 ```sh
-MAGPIE=/Applications/magpie.app/Contents/MacOS/magpie
-"$MAGPIE" plugin add "$PWD"
-"$MAGPIE" plugin login xmu-token --no-open
+git clone https://github.com/JorbanSS/magpie-xmu-token.git
+cd magpie-xmu-token
+/Applications/magpie.app/Contents/MacOS/magpie plugin add "$PWD"
 ```
 
-### Windows
+<details>
+<summary><strong>Windows · PowerShell 安装步骤</strong></summary>
 
-需要 Node.js 22 或更新版本、Microsoft Edge、Windows PowerShell 和可从命令行运行的 Magpie。在 PowerShell 中安装 `playwright-core` 并加载插件。插件使用本机 Edge，无需下载浏览器。
+需要 Node.js 22+、Microsoft Edge、Windows PowerShell，以及能在终端中运行的 `magpie` 命令。插件使用本机 Edge，首次登录会打开独立窗口。Windows 登录回调已做模拟测试，完整流程尚待 Windows 实机验证。
 
 ```powershell
+git clone https://github.com/JorbanSS/magpie-xmu-token.git
+cd magpie-xmu-token
 npm ci --ignore-scripts
 magpie plugin add "$PWD"
-magpie plugin login xmu-token --no-open
 ```
 
-Windows 路径已通过模拟回调测试，尚待 Windows 实机验证。
+</details>
 
-## 账号与额度
+## 登录校园账号
 
-在弹出的 `ids.xmu.edu.cn` 页面扫码或输入校园账号。登录成功后窗口会自动关闭。插件 ID 为 `xmu-token`。在 Magpie 的「XMU Token」中添加账号时，选择「校园 SSO 登录并绑定 API Key」或「校园 SSO 登录（仅查额度）」。
+1. 在 Magpie 的供应商列表中找到 **XMU Token**，添加账号。
+2. 选择 **校园 SSO 登录（仅查额度）**。如果已准备好密钥，也可以选 **校园 SSO 登录并绑定 API Key**。
+3. 在 `ids.xmu.edu.cn` 窗口扫码或输入校园账号。认证完成后窗口自动关闭。
+4. 点击菜单栏的 Magpie 图标，打开额度窗口。找到 **XMU Token**，即可查看本周余额和累计消费。
 
-- **可用余额**与控制台首页一致，等于个人剩余金额加课题组共享余额。钱包余额单独列出。
-- **个人周额度**默认 ¥30。在账号额度卡片点击「设置周额度」，可为每个用户单独修改金额。该设置只控制显示和比例计算。实际余额取自平台，倒计时按北京时间周一零点计算。
-- **显示方式**默认使用人民币。在插件供应商设置中开启「显示剩余百分比」后刷新额度。个人比例按个人余额除以设置的周额度计算，课题组按共享总额计算。Magpie 部分视图还会在剩余比例旁显示已用比例。
-- **累计消费**按平台保留的调用历史汇总 `chargeAmount`，包括当前账号不同密钥的调用。插件先核对近六个月的消费汇总与记录总数，再补算更早的记录。数据不全或超时时暂时隐藏该项，避免把部分金额当作累计金额。
+## 绑定 API Key
 
-命令行可用 `magpie quota refresh xmu-token` 刷新。Magpie 可能在 30 秒内返回上一次的结果。
+已登录的账号可以直接绑定，无需再次扫码。
 
-## 绑定 API Key 和获取模型
+1. 打开[平台密钥管理](https://token.xmu.edu.cn/console/keys)，复制当前校园账号的 API Key。
+2. 在对应账号的额度卡片上点击 **绑定 API Key**，把密钥粘贴到弹出的安全输入框。
+3. 回到 **XMU Token** 供应商设置，刷新模型列表。看到账号旁的 `••••1234` 一类尾号，即可核对当前密钥。
 
-已登录的账号可以直接运行以下命令打开密钥输入框，无需再次登录。请勿把密钥写在命令行中。
+**找不到绑定按钮？** 运行下面的命令直接打开输入框。密钥只在弹窗中填写。
 
 ```sh
 # macOS
 /Applications/magpie.app/Contents/MacOS/magpie quota action xmu-token bind
+```
 
-# Windows 或已配置 PATH 的 macOS
+```powershell
+# Windows
 magpie quota action xmu-token bind
 ```
 
-1. 在[控制台密钥管理](https://token.xmu.edu.cn/console/keys)复制当前账号的 API Key。
-2. 在 Magpie 对应账号的额度卡片点击「绑定 API Key」，将密钥粘贴到安全输入框。插件核对密钥记录所属用户、状态和前缀，并通过 `GET /v1/models` 验证密钥可用。平台列表只提供前缀，无法据此逐字验证整把密钥的归属。
-3. 在供应商设置中刷新模型列表。插件使用 `https://token.xmu.edu.cn/v1`，只注册当前密钥返回的模型 ID，并从控制台目录补充上下文和输出限制。
-4. 如有多个用户，请分别添加校园账号并绑定各自的密钥。每个用户同时绑定一把密钥。账号显示名和更换密钥按钮会显示密钥末四位，例如 `••••1234`，可在卡片上更换或解除绑定。解除本机绑定不影响平台上的密钥。
+每个账号同时绑定一把密钥。要切换密钥，点击 **更换 API Key**。要添加其他用户，请为每位用户单独登录。插件自动配置 `https://token.xmu.edu.cn/v1`，根据当前密钥的 `GET /v1/models` 响应生成模型列表。
 
-## 登录过期与本地数据
+> [!NOTE]
+> Magpie 将这些模型归入「免费优先」路由。调用仍会消耗厦大平台额度，实际费用以平台账单为准。
 
-平台返回 401 时，插件会尝试复用该用户独立的校园会话静默续登一次。学校要求交互验证时，使用额度卡片上的「重新登录校园账号」保留原有密钥和周额度。重新添加同一账号可能需要重新绑定和配置。
+## 额度怎么看
 
-### 系统凭据管理器
+默认显示人民币金额。若想看比例，在 **XMU Token** 的插件选项中打开 **显示剩余百分比**，再刷新额度。
 
-API Key 和平台登录 Token 由系统凭据管理器保存。macOS 使用登录钥匙串中的 `Magpie XMU Token`，首次使用时在 `~/Library/Application Support/MagpieXmuToken/` 编译本地辅助程序。Windows 使用凭据管理器中的 `Magpie XMU Token/<UUID>` 通用凭据。每个账号使用独立条目。
+| 显示项 | 含义 |
+| --- | --- |
+| 本周个人额度 | 个人实时余额 / 自定义周额度。默认每周 ¥30，可在账号卡片点击 **设置周额度** 修改。 |
+| 可用余额 | 个人余额与课题组共享余额之和，和平台首页的「我的可用额度」一致。 |
+| 钱包余额 | 单独显示，未计入可用额度。 |
+| 累计消费 | 当前账号在平台保留的全部调用记录中产生的费用，涵盖不同密钥，跨周累计。 |
 
-旧版账号在首次刷新额度或加载调用凭据时自动迁移。插件写入并回读验证后，通过 Magpie 更新 `plugin-auth.json` 及其 `.bak` 备份。账号标识、周额度设置和凭据引用仍保留在本机配置中。系统凭据管理器不可用时会停止保存，迁移失败时原有明文可能仍在，请解锁后再次刷新。更早的外部备份不会自动更新。
+例如，个人余额为 ¥22.50，周额度设为 ¥30 时，剩余比例为 **75%**。修改周额度只会改变显示和比例计算。倒计时按北京时间周一零点计算，实际到账金额和时间由平台决定。
 
-解除绑定会移除当前条目中的 API Key，保留登录会话。直接从 Magpie 删除账号或重新添加同一账号时，插件没有收到旧凭据的清理回调，系统中可能留有旧条目。跨设备恢复 Magpie 配置后，需要在新设备上重新登录和绑定。密钥在发起请求时会短暂出现在进程内存中。请勿分享系统凭据或本机配置文件。
+## 常见问题
 
-插件不保存校园密码，也不读取其他浏览器的凭据。macOS 使用独立 WebKit 数据存储，Windows 使用 `%LOCALAPPDATA%\MagpieXmuToken` 下的独立 Edge 用户目录。站点数据可能在 Magpie 退出账号后保留。
+<details>
+<summary><strong>能看到余额，为什么没有模型？</strong></summary>
 
-## 开发验证
+先看账号旁有没有密钥尾号。没有尾号时，请先绑定密钥。已有尾号时，确认密钥仍启用、当前网络符合密钥的 IP 限制，再刷新模型列表。不同密钥的可用模型可能不同。
 
-`npm test` 运行不依赖真实账号的 Node.js 测试。macOS 上另运行 `npm run test:swift` 检查 WebKit 和输入窗口代码。`npm pack --dry-run` 可检查发布文件清单。
+</details>
+
+<details>
+<summary><strong>校园登录过期了，需要重新绑定吗？</strong></summary>
+
+插件会先尝试用原校园会话自动续登。若学校要求再次验证，点击原账号卡片上的 **重新登录校园账号**，用同一账号认证即可保留密钥和周额度设置。
+
+</details>
+
+<details>
+<summary><strong>余额没更新，或暂时看不到累计消费？</strong></summary>
+
+Magpie 可能在 30 秒内复用上次的查询结果。稍后刷新即可。插件会核对近六个月的消费汇总和历史调用总数，再补算更早的费用。记录不全或查询超时时，累计消费会暂时隐藏，余额仍可查看。
+
+</details>
+
+<details>
+<summary><strong>账号凭据保存在哪里？如何移除？</strong></summary>
+
+API Key 和平台登录 Token 保存在 macOS 登录钥匙串或 Windows 凭据管理器中，条目名以 `Magpie XMU Token` 开头。Magpie 保存账号标识、设置和凭据引用。插件不保存校园密码。换设备后需要重新登录和绑定。
+
+点击 **解除绑定** 可删除本机保存的 API Key 并保留校园登录。若要彻底停用密钥，请到[平台密钥管理](https://token.xmu.edu.cn/console/keys)撤销。直接删除 Magpie 账号后，系统凭据和独立浏览器会话可能仍会保留。
+
+旧版用户首次刷新额度时会自动迁移凭据，并更新 Magpie 的主配置及 `.bak` 备份。迁移失败时，请解锁系统凭据管理器后重试。更早的外部备份可能仍含明文。
+
+</details>
+
+## 更新与测试
+
+在插件目录运行 `git pull --ff-only`，然后重新打开 Magpie。Windows 用户更新后还需运行 `npm ci --ignore-scripts`。
+
+开发者可用 Node.js 22+ 运行 `npm test`。测试使用模拟账号，无需校园凭据。macOS 另可运行 `npm run test:swift` 检查登录窗口和钥匙串代码。
+
+---
+
+本项目是社区维护的 Magpie 插件。校徽取自[厦门大学官网](https://www.xmu.edu.cn/images/logo2.png)。

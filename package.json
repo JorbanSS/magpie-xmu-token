@@ -16,6 +16,7 @@
     "models.mjs",
     "spending.mjs",
     "xmu.png",
+    "docs/quota.png",
     "Login.swift"
   ],
   "scripts": {
